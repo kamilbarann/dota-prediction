@@ -1,0 +1,3 @@
+# Exported notebook report — exclude from GitHub language stats (keeps the repo detected as Python)
+*.html linguist-documentation
+notebook_m3.html linguist-generated
