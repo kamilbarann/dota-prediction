@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+wheels/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv
+.uv-cache/
+
+# marimo / Jupyter
+__marimo__/
+.ipynb_checkpoints/
+
+# Competition data (large; download separately — see README)
+competition_train.json
+competition_test.json
+*.json.gz
+
+# OS
+.DS_Store
+Thumbs.db
