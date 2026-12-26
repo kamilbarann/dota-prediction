@@ -1,7 +1,7 @@
 [project]
 name = "dota-prediction"
 version = "0.1.0"
-description = "Add your description here"
+description = "Dota 2 match rank classification and validation across game patches"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [

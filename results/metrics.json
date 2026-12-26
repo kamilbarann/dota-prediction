@@ -1,0 +1,138 @@
+{
+  "metric": "accuracy",
+  "seed": 42,
+  "labeled_matches": 2872,
+  "tiers": 8,
+  "utc_dates": 4,
+  "train_patch": 58,
+  "validation_patch": 59,
+  "split_train_size": 1096,
+  "split_validation_size": 1776,
+  "models": [
+    {
+      "features": "All features",
+      "model": "LightGBM",
+      "n_features": 61,
+      "cv_mean": 0.735031,
+      "cv_sd": 0.017259,
+      "random_mean": 0.692117,
+      "random_sd": 0.006354,
+      "random_scores": [
+        0.699887,
+        0.691441,
+        0.680743,
+        0.693131,
+        0.695383
+      ],
+      "later_patch": 0.134009
+    },
+    {
+      "features": "Time and IDs only",
+      "model": "LightGBM",
+      "n_features": 5,
+      "cv_mean": 0.667827,
+      "cv_sd": 0.00992,
+      "random_mean": 0.649775,
+      "random_sd": 0.00873,
+      "random_scores": [
+        0.661036,
+        0.646959,
+        0.638514,
+        0.658784,
+        0.643581
+      ],
+      "later_patch": 0.130631
+    },
+    {
+      "features": "Without time and IDs",
+      "model": "LightGBM",
+      "n_features": 56,
+      "cv_mean": 0.322771,
+      "cv_sd": 0.004578,
+      "random_mean": 0.308784,
+      "random_sd": 0.009277,
+      "random_scores": [
+        0.313626,
+        0.303491,
+        0.320946,
+        0.293919,
+        0.311937
+      ],
+      "later_patch": 0.239302
+    },
+    {
+      "features": "Gameplay only",
+      "model": "LightGBM",
+      "n_features": 48,
+      "cv_mean": 0.296309,
+      "cv_sd": 0.015153,
+      "random_mean": 0.281419,
+      "random_sd": 0.003656,
+      "random_scores": [
+        0.28491,
+        0.278716,
+        0.285473,
+        0.275901,
+        0.282095
+      ],
+      "later_patch": 0.225225
+    },
+    {
+      "features": "Gameplay baseline",
+      "model": "Logistic regression",
+      "n_features": 21,
+      "cv_mean": 0.302927,
+      "cv_sd": 0.011224,
+      "random_mean": 0.29009,
+      "random_sd": 0.008347,
+      "random_scores": [
+        0.301802,
+        0.285473,
+        0.281532,
+        0.283221,
+        0.298423
+      ],
+      "later_patch": 0.215653
+    }
+  ],
+  "m2_mean_absolute_shap_share": {
+    "time/id": 0.5026,
+    "gameplay": 0.3953,
+    "safe meta": 0.1021
+  },
+  "m2_permutation_validation_size": 575,
+  "m2_group_permutation": [
+    {
+      "group": "time/id + safe meta",
+      "n_features": 13,
+      "base_val_acc": 0.7148,
+      "acc_after_shuffle": 0.1653,
+      "acc_drop_mean": 0.5495,
+      "acc_drop_std": 0.0118
+    },
+    {
+      "group": "time/id",
+      "n_features": 5,
+      "base_val_acc": 0.7148,
+      "acc_after_shuffle": 0.1671,
+      "acc_drop_mean": 0.5477,
+      "acc_drop_std": 0.014
+    },
+    {
+      "group": "safe meta",
+      "n_features": 8,
+      "base_val_acc": 0.7148,
+      "acc_after_shuffle": 0.5083,
+      "acc_drop_mean": 0.2065,
+      "acc_drop_std": 0.0143
+    },
+    {
+      "group": "gameplay",
+      "n_features": 48,
+      "base_val_acc": 0.7148,
+      "acc_after_shuffle": 0.6005,
+      "acc_drop_mean": 0.1143,
+      "acc_drop_std": 0.0159
+    }
+  ]
+}
