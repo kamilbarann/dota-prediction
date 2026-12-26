@@ -1,63 +1,57 @@
-# Dota 2 Rank Prediction
+# Dota 2 rank prediction
 
-Predicting the **rank tier** a Dota 2 match was played at, from its match
-statistics. Dota 2 has eight ranks (Herald, Guardian, Crusader, Archon, Legend,
-Ancient, Divine, Immortal); given per-match and per-player statistics from the
-[OpenDota](https://www.opendota.com) platform, the task is to classify the
-match's tier. Built as the multi-milestone project for the *Statistics in AI &
-Data Analysis* course at AGH, and submitted to an in-class Kaggle competition.
+Can a model predict the **rank tier of a Dota 2 match** from post-match statistics? Each match has one of eight labels, from Herald to Immortal. Features combine match totals with statistics aggregated across ten players.
 
-## Approach
+LightGBM reached **73.50% accuracy** in shuffled five-fold cross-validation. When trained on the earlier patch and evaluated on the later one, the same configuration scored **13.40%**. Removing five time and ID features raised accuracy on the later patch to **23.93%**.
 
-The project is split into three milestones, each in its own
-[marimo](https://marimo.io) notebook:
+![Accuracy for five feature sets. The full LightGBM model leads on random splits, while the model without time and IDs leads on the later patch.](results/accuracy.png)
 
-- **`notebook.py` — Milestone 1: exploration & first model**
-  Flattening the nested match JSON into one row per match, feature engineering
-  (aggregations over the 10 players, match-level features), exploratory analysis,
-  and a baseline **logistic-regression** classifier on gameplay features.
+[Scores and standard deviations](results/metrics.json) · [Reproduction script](main.py) · [Explainability notebook](notebook_m3.py)
 
-- **`notebook_m2.py` — Milestone 2: gradient boosting**
-  Extended feature engineering, cross-validation, and a **LightGBM** model tuned
-  with **Optuna** (30 trials). This is the main competition model.
+## Why the split matters
 
-- **`notebook_m3.py` — Milestone 3: explainability**
-  **SHAP** (global feature-importance rankings and local per-match explanations)
-  and **LIME** applied to the M1 and M2 models, comparing which model's reasoning
-  is more meaningful for the prediction target. Rendered report:
-  [`notebook_m3.html`](notebook_m3.html).
+The 2,872 labeled matches span just four UTC dates. On one of those dates, all 69 matches were Immortal. A model using only start time, day, hour, match ID and sequence number reached **66.78%** in cross-validation. Those fields help identify when the data was collected.
 
-`submission.csv` is the Kaggle submission produced by the M2 model. The milestone
-briefs are in `proj_milestone_1.md`–`proj_milestone_3.md`.
+Five-fold cross-validation trains on about 80% of the matches. To check whether a smaller training set explains the drop, we compared two ways of splitting the data. Both used **1,096 training matches and 1,776 validation matches**.
 
-## Stack
+- **Random splits** mixed both patches. The full model averaged **69.21%** over five stratified splits.
+- **Chronological split** kept patch 58 for training and patch 59 for validation. The full model scored **13.40%**, below the logistic regression baseline (**21.57%**).
 
-- **Python ≥ 3.14**, managed with [`uv`](https://docs.astral.sh/uv/)
-- **marimo** — reactive notebooks
-- **pandas**, **NumPy**, **scikit-learn** — data wrangling & baseline model
-- **LightGBM** + **Optuna** — main model and hyperparameter tuning
-- **SHAP**, **LIME** — model explainability
+The **55.81 percentage point gap** remains at the same training size. This comparison covers a single patch transition. The original 30-trial Optuna search used all labeled matches, so patch 59 influenced the settings we held fixed across LightGBM variants. The scores are useful for diagnosing reliance on metadata. Performance on a new patch remains an open question.
 
-## Data
+## Which features drove the predictions?
 
-The competition datasets are **not committed** (the training file alone is ~78 MB):
+The [SHAP analysis](notebook_m3.py) ranks `match_id`, `start_time` and `match_seq_num` highest for LightGBM. The five time and ID features account for **50.26%** of the total mean absolute SHAP importance. For logistic regression, the top features are the gold-per-minute benchmark and last hits per minute.
 
-- `competition_train.json` — ~2,900 matches with a `tier` label
-- `competition_test.json` — 800 matches without labels
+A separate experiment used a fixed LightGBM model and a stratified validation set of 575 matches. Each group of columns was shuffled together 20 times.
 
-Place both JSON files in the project root before running the notebooks. They come
-from the course's Kaggle competition page (raw match data exported from OpenDota).
+| Columns shuffled | Mean accuracy | Drop in percentage points |
+| --- | ---: | ---: |
+| None | 71.48% | — |
+| 48 gameplay features | 60.05% | 11.43 |
+| 5 time and ID features | 16.71% | 54.77 |
 
-## Setup
+Shuffling measures how much the fitted model relies on a group. Retraining without that group, as in the chart, lets the model learn from the remaining features.
+
+## Reproduce the results
+
+Use Python 3.14 and `uv` from the repository root. These commands redraw the chart from the saved metrics without competition data.
 
 ```bash
-uv sync
+uv sync --locked
+uv run --locked python main.py --plot-only
 ```
 
-## Running
+With `competition_train.json` in the project root, run `uv run --locked python main.py` to execute the third notebook, refit the feature variants and regenerate both files in [results/](results/). This reuses the saved LightGBM parameters and leaves [submission.csv](submission.csv) untouched.
 
-```bash
-uv run marimo edit notebook.py       # Milestone 1
-uv run marimo edit notebook_m2.py    # Milestone 2
-uv run marimo edit notebook_m3.py    # Milestone 3
-```
+## Project notebooks
+
+The notebooks use OpenDota match data from a Kaggle competition in the *Statistics in AI & Data Analysis* course at AGH. All scores above come from the labeled training set. The 800 competition test matches are unlabeled. Both JSON files are excluded from Git.
+
+| Notebook | Analysis |
+| --- | --- |
+| [1. Baseline](notebook.py) | Match-level features, exploration and logistic regression |
+| [2. Model selection](notebook_m2.py) | Feature comparisons, Optuna tuning and 800 submission predictions |
+| [3. Explainability](notebook_m3.py) | Reconstructed models, global and local SHAP, permutation importance, PDP and ICE |
+
+Open a notebook with `uv run --locked marimo edit notebook_m3.py` or download the [HTML report](notebook_m3.html) to view it locally. The first two notebooks also require `competition_test.json`. **Both overwrite `submission.csv` when run.**
